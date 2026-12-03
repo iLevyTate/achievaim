@@ -30,6 +30,7 @@
     securityQuestionAnswer: null,
   };
 
+  let accountLoadFailed = false;
   let genericError = false;
   let genericErrorMessage = '';
   let passwordVerifyError = false;
@@ -38,6 +39,8 @@
   let userNameError = false;
   let passwordError = false;
   let securityQuestionAnswerError = false;
+
+  $: waitingForAccount = $isLoggedIn && !user.id;
 
   function isMissing(check: string | null): boolean {
     if (check == null || check.trim() === '') {
@@ -215,151 +218,167 @@
     });
 
     if (token) {
-      const info = await getMe();
-      user.id = info.id;
-      user.firstName = info.first_name;
-      user.lastName = info.last_name;
-      user.userName = info.user_name;
-
-      if (info.country) {
-        user.country = info.country;
+      try {
+        const info = await getMe();
+        user = {
+          ...user,
+          id: info.id,
+          firstName: info.first_name,
+          lastName: info.last_name,
+          userName: info.user_name,
+          country: info.country ?? null,
+        };
+      } catch {
+        accountLoadFailed = true;
       }
     }
   });
 </script>
 
 <div class="page-fade-in">
-  <form on:submit|preventDefault={handleSubmit} class="w-full max-w-lg mx-auto m-3 rounded shadow">
-    <div class="md:flex m-3">
-      <div class="w-full md:w-1/2 md:mr-4 mb-6 md:mb-0">
-        <Input
-          inputId="first-name"
-          labelText="First Name*"
-          placeholder="first name"
-          errorMessage="First Name is required."
-          isError={firstNameError}
-          bind:value={user.firstName}
-        />
-      </div>
-      <div class="w-full md:w-1/2 md:ml-4 mb-6">
-        <Input
-          inputId="last-name"
-          labelText="Last Name*"
-          placeholder="last name"
-          errorMessage="Last Name is required."
-          isError={lastNameError}
-          bind:value={user.lastName}
-        />
-      </div>
-    </div>
-
-    <div class="md:flex m-3">
-      <div class="w-full md:w-1/2 md:mr-4 mb-6 md:mb-0">
-        <Input
-          inputId="user-name"
-          labelText="User Name*"
-          placeholder="user name"
-          errorMessage="User Name is required."
-          isError={userNameError}
-          bind:value={user.userName}
-        />
-      </div>
-      <div class="w-full md:w-1/2 md:ml-4 mb-6">
-        <Input
-          inputId="country"
-          labelText="Country"
-          placeholder="country"
-          bind:value={user.country}
-        />
-      </div>
-    </div>
-
-    <div class="md:flex m-3">
-      <Input
-        inputId="security-question-answer"
-        labelText="If you could have any superpower, what would it be?*"
-        placeholder="superpower"
-        errorMessage="Security question is required."
-        isError={securityQuestionAnswerError}
-        bind:value={user.securityQuestionAnswer}
-      />
-    </div>
-
-    <div class="md:flex m-3">
-      <div class="w-full md:w-1/2 md:mr-4 mb-6 md:mb-0">
-        <Input
-          inputId="password"
-          labelText="Password*"
-          placeholder="password"
-          errorMessage="Password is required."
-          isError={passwordError}
-          isPassword={true}
-          bind:value={user.password}
-        />
-      </div>
-      <div class="w-full md:w-1/2 md:ml-4 mb-6">
-        <Input
-          inputId="verify-password"
-          labelText="Verify Password*"
-          placeholder="verify password"
-          isPassword={true}
-          bind:value={user.verifyPassword}
-        />
-      </div>
-    </div>
-
-    {#if passwordVerifyError}
-      <div class="mb-6">
-        <Message
-          messageId="password-verify-error"
-          message="Passwords don't match"
-          showMessage={passwordVerifyError}
-          isError={true}
-        />
-      </div>
+  {#if waitingForAccount}
+    {#if accountLoadFailed}
+      <p class="m-3 text-error" role="alert">
+        Could not load account information. Reload to try again.
+      </p>
+    {:else}
+      <p class="m-3" role="status">Loading account information…</p>
     {/if}
-
-    <Message
-      messageId="generic-error"
-      message={genericErrorMessage}
-      showMessage={genericError}
-      isError={true}
-    />
-
-    <div class="w-full max-w-lg mx-auto my-4 p-5 mb-2 rounded shadow">
-      {#if $isLoggedIn}
-        <div class="flex flex-col md:flex-row justify-between mb-2">
-          <div class="mb-1 md:mb-0 md:w-1/3 md:pr-2">
-            <button class="btn btn-primary w-full" type="submit" id="btn-save">Save</button>
-          </div>
-          <div class="mb-1 md:mb-0 md:w-1/3 md:px-1">
-            <button
-              class="btn btn-outline w-full"
-              type="button"
-              id="btn-log-out"
-              on:click={() => logOut()}
-            >
-              Log Out
-            </button>
-          </div>
-          <div class="mb-1 md:mb-0 md:w-1/3 md:pl-2">
-            <button
-              class="btn btn-outline w-full"
-              type="button"
-              id="btn-delete"
-              on:click={() => deleteUser()}
-            >
-              Delete
-            </button>
-          </div>
+  {/if}
+  <form on:submit|preventDefault={handleSubmit} class="w-full max-w-lg mx-auto m-3 rounded shadow">
+    <fieldset class="contents" disabled={waitingForAccount}>
+      <div class="md:flex m-3">
+        <div class="w-full md:w-1/2 md:mr-4 mb-6 md:mb-0">
+          <Input
+            inputId="first-name"
+            labelText="First Name*"
+            placeholder="first name"
+            errorMessage="First Name is required."
+            isError={firstNameError}
+            bind:value={user.firstName}
+          />
         </div>
-      {:else if $isLoading}
-        <span class="loading loading-spinner text-primary mt-6 md:mt-0" id="sign-up-spinner"></span>
-      {:else}
-        <button class="btn btn-primary w-full md:w-auto" type="submit" id="btn-sign-up"
-          >Sign Up</button
-        >
+        <div class="w-full md:w-1/2 md:ml-4 mb-6">
+          <Input
+            inputId="last-name"
+            labelText="Last Name*"
+            placeholder="last name"
+            errorMessage="Last Name is required."
+            isError={lastNameError}
+            bind:value={user.lastName}
+          />
+        </div>
+      </div>
+
+      <div class="md:flex m-3">
+        <div class="w-full md:w-1/2 md:mr-4 mb-6 md:mb-0">
+          <Input
+            inputId="user-name"
+            labelText="User Name*"
+            placeholder="user name"
+            errorMessage="User Name is required."
+            isError={userNameError}
+            bind:value={user.userName}
+          />
+        </div>
+        <div class="w-full md:w-1/2 md:ml-4 mb-6">
+          <Input
+            inputId="country"
+            labelText="Country"
+            placeholder="country"
+            bind:value={user.country}
+          />
+        </div>
+      </div>
+
+      <div class="md:flex m-3">
+        <Input
+          inputId="security-question-answer"
+          labelText="If you could have any superpower, what would it be?*"
+          placeholder="superpower"
+          errorMessage="Security question is required."
+          isError={securityQuestionAnswerError}
+          bind:value={user.securityQuestionAnswer}
+        />
+      </div>
+
+      <div class="md:flex m-3">
+        <div class="w-full md:w-1/2 md:mr-4 mb-6 md:mb-0">
+          <Input
+            inputId="password"
+            labelText="Password*"
+            placeholder="password"
+            errorMessage="Password is required."
+            isError={passwordError}
+            isPassword={true}
+            bind:value={user.password}
+          />
+        </div>
+        <div class="w-full md:w-1/2 md:ml-4 mb-6">
+          <Input
+            inputId="verify-password"
+            labelText="Verify Password*"
+            placeholder="verify password"
+            isPassword={true}
+            bind:value={user.verifyPassword}
+          />
+        </div>
+      </div>
+
+      {#if passwordVerifyError}
+        <div class="mb-6">
+          <Message
+            messageId="password-verify-error"
+            message="Passwords don't match"
+            showMessage={passwordVerifyError}
+            isError={true}
+          />
+        </div>
       {/if}
-    </div>
+
+      <Message
+        messageId="generic-error"
+        message={genericErrorMessage}
+        showMessage={genericError}
+        isError={true}
+      />
+
+      <div class="w-full max-w-lg mx-auto my-4 p-5 mb-2 rounded shadow">
+        {#if $isLoggedIn}
+          <div class="flex flex-col md:flex-row justify-between mb-2">
+            <div class="mb-1 md:mb-0 md:w-1/3 md:pr-2">
+              <button class="btn btn-primary w-full" type="submit" id="btn-save">Save</button>
+            </div>
+            <div class="mb-1 md:mb-0 md:w-1/3 md:px-1">
+              <button
+                class="btn btn-outline w-full"
+                type="button"
+                id="btn-log-out"
+                on:click={() => logOut()}
+              >
+                Log Out
+              </button>
+            </div>
+            <div class="mb-1 md:mb-0 md:w-1/3 md:pl-2">
+              <button
+                class="btn btn-outline w-full"
+                type="button"
+                id="btn-delete"
+                on:click={() => deleteUser()}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        {:else if $isLoading}
+          <span class="loading loading-spinner text-primary mt-6 md:mt-0" id="sign-up-spinner"
+          ></span>
+        {:else}
+          <button class="btn btn-primary w-full md:w-auto" type="submit" id="btn-sign-up"
+            >Sign Up</button
+          >
+        {/if}
+      </div>
+    </fieldset>
   </form>
 </div>

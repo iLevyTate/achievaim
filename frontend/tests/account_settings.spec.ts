@@ -153,6 +153,16 @@ test('not logged in', async ({ page }) => {
 test('end to end update user info', async ({ page }) => {
   const userName = uuidv4();
   const password = 'mypassword';
+  let releaseProfile!: () => void;
+  const profileReady = new Promise<void>((resolve) => {
+    releaseProfile = resolve;
+  });
+  await page.route('**/user/me', async (route) => {
+    if (route.request().method() === 'GET') {
+      await profileReady;
+    }
+    await route.continue();
+  });
 
   await page.goto('/');
   await expect(
@@ -173,14 +183,32 @@ test('end to end update user info', async ({ page }) => {
   await page.locator('#password').fill(password);
   await page.locator('#verify-password').fill(password);
   await page.locator('#btn-sign-up').click();
+  await expect(page).toHaveURL(/\/account-settings\/?$/);
+  const lastName = page.locator('#last-name');
+  try {
+    await expect(page.getByText('Loading account information…')).toBeVisible();
+    await expect(lastName).toBeDisabled();
+  } finally {
+    releaseProfile();
+  }
+  await expect(lastName).toBeEditable();
+  await expect(lastName).toHaveValue('User');
+
   await expect(page.locator('#btn-sign-up')).not.toBeVisible();
   await expect(page.locator('#btn-save')).toBeVisible();
   await expect(page.locator('#btn-log-out')).toBeVisible();
   await expect(page.locator('#btn-delete')).toBeVisible();
   await page.locator('#last-name').fill('Person');
+  await page.locator('#country').fill('USA');
+  await page.locator('#security-question-answer').fill('my answer');
   await page.locator('#password').fill(password);
   await page.locator('#verify-password').fill(password);
+  const saved = page.waitForResponse(
+    (response) => response.url().endsWith('/user/me') && response.request().method() === 'PUT',
+  );
   await page.locator('#btn-save').click();
+  expect((await saved).ok()).toBe(true);
+  await page.reload();
   await expect(page.locator('#last-name')).toHaveValue('Person');
   page.once('dialog', async (dialog) => {
     await dialog.accept();
