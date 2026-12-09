@@ -57,7 +57,8 @@ test('end to end edit goal', async ({ page }) => {
     .filter({ has: page.getByText(goal, { exact: true }) })
     .getByRole('link', { name: 'edit-goal', exact: true })
     .click();
-  await expect(page.locator('#goal')).toBeVisible();
+  await expect(page).toHaveURL(/\/edit-goal\/[^/?#]+\/?$/);
+  await expect(page.locator('#goal')).toHaveValue(goal);
   await expect(page.locator('#specific')).toBeVisible();
   await expect(page.locator('#measurable')).toBeVisible();
   await expect(page.locator('#achievable')).toBeVisible();

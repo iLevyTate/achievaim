@@ -12,7 +12,7 @@
 </script>
 
 <div class="grid sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-4">
-  {#each Object.entries(daysOfWeek) as [day, value]}
+  {#each Object.entries(daysOfWeek) as [day, value] (day)}
     {#if day === 'monday' || day === 'tuesday' || day === 'wednesday' || day === 'thursday' || day === 'friday' || day === 'saturday' || day === 'sunday'}
       <div class="rounded-xl shadow p-2">
         <label class="inline-flex items-center">

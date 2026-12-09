@@ -1,3 +1,7 @@
+<script lang="ts">
+  import { resolve } from '$app/paths';
+</script>
+
 <div class="bg-gray-100 h-screen">
   <div class="bg-white p-6 md:mx-auto">
     <svg viewBox="0 0 24 24" class="text-green-600 w-16 h-16 mx-auto my-6">
@@ -12,7 +16,10 @@
       </h3>
       <p class="text-gray-600 my-2">Thank you for being SMART when it comes to your goals.</p>
       <div class="py-10 text-center">
-        <a href={'#'} class="px-12 bg-indigo-600 hover:primary text-white font-semibold py-3">
+        <a
+          href={resolve('/')}
+          class="px-12 bg-indigo-600 hover:primary text-white font-semibold py-3"
+        >
           GO BACK
         </a>
       </div>

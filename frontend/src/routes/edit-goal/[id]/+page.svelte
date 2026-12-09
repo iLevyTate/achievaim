@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import type { PageData } from './$types';
@@ -15,7 +16,7 @@
   export let data: PageData;
   if ($goals === null) {
     setToast('Goal was not found.');
-    goto('/');
+    goto(resolve('/'));
   }
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -23,7 +24,7 @@
 
   if (goal == undefined) {
     setToast('Goal was not found.');
-    goto('/');
+    goto(resolve('/'));
   }
 
   let selectAll = false;
@@ -55,7 +56,7 @@
 
     if (goal == undefined) {
       setToast('Goal was not found.');
-      goto('/');
+      goto(resolve('/'));
       return;
     } else {
       goal.status = isComplete ? GoalStatus.COMPLETED : GoalStatus.ACTIVE;
@@ -73,7 +74,7 @@
       const response = await updateGoal(goal);
       goals.set(response);
       setToast('Goal successfully updated.');
-      goto('/');
+      goto(resolve('/'));
     } catch (error) {
       console.log(error);
     }
@@ -83,7 +84,7 @@
     try {
       await deleteGoal(data.goalId);
       setToast('Goal successfully deleted.');
-      goto('/');
+      goto(resolve('/'));
     } catch (e) {
       console.log(e);
     }
@@ -95,7 +96,7 @@
 
     if (goal == undefined) {
       setToast('Goal was not found.');
-      goto('/');
+      goto(resolve('/'));
       return;
     }
 
@@ -144,7 +145,7 @@
 
   onMount(() => {
     if (!data.isAuthenticated) {
-      goto('/');
+      goto(resolve('/'));
     }
 
     if (goal !== undefined) {

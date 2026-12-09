@@ -38,7 +38,7 @@ export const isValidToken = async (): Promise<boolean> => {
     if (response.status === 200) {
       return true;
     }
-  } catch (e) {
+  } catch {
     return false;
   }
 
