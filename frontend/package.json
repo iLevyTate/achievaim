@@ -15,6 +15,7 @@
     "format": "prettier --write ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.39.0",
     "@sveltejs/adapter-auto": "^9.0.0",
     "@sveltejs/kit": "^3.4.0",
@@ -25,7 +26,8 @@
     "daisyui": "^4.12.24",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^9.0.0",
-    "eslint-plugin-svelte": "^2.35.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
     "openapi-typescript-codegen": "^0.25.0",
     "postcss": "^8.4.31",
     "prettier": "^3.10.1",

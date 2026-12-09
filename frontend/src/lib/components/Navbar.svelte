@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import ThemeSelector from './ThemeSelector.svelte';
   import { isLoggedIn } from '$lib/stores/stores';
@@ -34,7 +35,7 @@
         {#if !$isLoggedIn}
           <li>
             <a
-              href="/"
+              href={resolve('/')}
               aria-label="home"
               title="Home"
               class={page.url.pathname === '/' ? 'rounded bg-white' : ''}
@@ -60,7 +61,7 @@
         {:else}
           <li>
             <a
-              href="/"
+              href={resolve('/')}
               aria-label="home"
               title="Home"
               class={page.url.pathname === '/' ? 'rounded bg-white' : ''}
@@ -85,7 +86,7 @@
           </li>
           <li>
             <a
-              href="/create-goals"
+              href={resolve('/create-goals')}
               aria-label="create goals"
               title="Create Goals"
               class={page.url.pathname === '/create-goals' ? 'rounded bg-white' : ''}
@@ -110,7 +111,7 @@
           </li>
           <li>
             <a
-              href="/account-settings"
+              href={resolve('/account-settings')}
               aria-label="account settings"
               title="Account Settings"
               class={page.url.pathname === '/account-settings' ? 'rounded bg-white' : ''}

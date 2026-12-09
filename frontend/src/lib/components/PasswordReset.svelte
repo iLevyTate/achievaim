@@ -1,4 +1,8 @@
-<body class="antialiased bg-slate-200">
+<script lang="ts">
+  import { resolve } from '$app/paths';
+</script>
+
+<div class="antialiased bg-slate-200">
   <div class="max-w-lg mx-auto my-10 bg-white p-8 rounded-xl shadow shadow-slate-300">
     <h1 class="text-4xl font-medium">Reset password</h1>
     <p class="text-slate-500">Fill up the form to reset the password</p>
@@ -38,7 +42,7 @@
         </button>
         <p class="text-center">
           Not registered yet? <a
-            href={'#'}
+            href={resolve('/signup')}
             class="text-indigo-600 font-medium inline-flex space-x-1 items-center"
             ><span>Register now </span><span
               ><svg
@@ -61,4 +65,4 @@
       </div>
     </form>
   </div>
-</body>
+</div>

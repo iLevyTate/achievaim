@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import { isAxiosError } from 'axios';
   import { onMount } from 'svelte';
@@ -76,7 +77,7 @@
         genericError = true;
         accessToken.set(null);
         isLoading.set(false);
-        goto('/');
+        goto(resolve('/'));
       } else {
         genericErrorMessage =
           'An error occurred trying to connect to the sever. Please try again later.';
@@ -130,7 +131,7 @@
 
         accessToken.set(null);
         isLoading.set(false);
-        goto('/');
+        goto(resolve('/'));
         return;
       }
       userLogin.userName = '';
@@ -191,11 +192,12 @@
               />
 
               <div class="form-control">
-                <a href="/forgot-password" class="label-text-alt link link-hover mt-4 mb-4"
-                  >Forgot password?</a
+                <a
+                  href={resolve('/forgot-password')}
+                  class="label-text-alt link link-hover mt-4 mb-4">Forgot password?</a
                 >
                 <a
-                  href="signup"
+                  href={resolve('/signup')}
                   class="label-text-alt link link-hover"
                   class:active={page.url.pathname === '/signup'}
                   >Are your Goals Smart yet? Sign up here!</a
@@ -223,7 +225,7 @@
         <div class="md:w-1/2 md:mb-0 mb-4 md:pr-2">
           <h2 class="text-xl font-bold mb-2">Active</h2>
           {#if activeGoals}
-            {#each activeGoals as goal}
+            {#each activeGoals as goal (goal.id)}
               <GoalCard {goal} />
             {/each}
           {:else}
@@ -233,7 +235,7 @@
                   <div class="flex text-xl items-center space-x-2">
                     <span>No active goals. Click the plus button to get SMART goals.</span>
                     <a
-                      href="create-goals"
+                      href={resolve('/create-goals')}
                       aria-label="Create goals"
                       class="text-base-200 hover:text-base-100 transition duration-300 flex items-center"
                     >
@@ -262,7 +264,7 @@
           <h2 class="text-xl font-bold mb-2">Completed</h2>
 
           {#if completedGoals}
-            {#each completedGoals as goal}
+            {#each completedGoals as goal (goal.id)}
               <GoalCard {goal} />
             {/each}
           {:else}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { createUser, deleteMe, getMe, login, updateMe } from '$lib/api';
@@ -68,7 +69,7 @@
 
   async function logOut() {
     accessToken.set(null);
-    goto('/');
+    goto(resolve('/'));
   }
 
   async function handleSubmit() {
@@ -199,7 +200,7 @@
           }
         }
         setToast('Account successfully created.');
-        goto('/account-settings');
+        goto(resolve('/account-settings'));
       } else {
         genericError = true;
         genericErrorMessage =

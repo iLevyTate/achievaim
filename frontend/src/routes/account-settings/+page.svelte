@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import type { PageData } from './$types';
@@ -8,7 +9,7 @@
 
   onMount(() => {
     if (!data.isAuthenticated) {
-      goto('/');
+      goto(resolve('/'));
     }
   });
 </script>

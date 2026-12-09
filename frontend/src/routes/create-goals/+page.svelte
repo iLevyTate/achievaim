@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import type { PageData } from './$types';
   import { goto } from '$app/navigation';
@@ -12,7 +13,7 @@
 
   onMount(() => {
     if (!data.isAuthenticated) {
-      goto('/');
+      goto(resolve('/'));
     }
   });
 
@@ -63,7 +64,7 @@
       const response = await createGoal(goal);
       goals.set(response);
       setToast('Goal successfully saved.');
-      goto('/');
+      goto(resolve('/'));
     } catch (error) {
       console.log(error);
     }

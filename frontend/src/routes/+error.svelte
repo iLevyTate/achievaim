@@ -16,5 +16,5 @@
 </svelte:head>
 
 {#if loadError}
-  <Error error={'404 Page not found'} />
+  <Error error="404 Page not found" />
 {/if}

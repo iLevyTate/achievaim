@@ -74,7 +74,7 @@
       showSuccess = true;
       console.log(showSuccess);
       isLoading.set(false);
-    } catch (error) {
+    } catch {
       genericError = true;
       genericErrorMessage =
         'An error occurred trying to connect to the sever. Please try again later.';

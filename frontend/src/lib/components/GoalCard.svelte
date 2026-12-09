@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import type { GoalOutput } from '$lib/generated';
   import DaysOfWeekSelector from '$lib/components/DaysOfWeekSelector.svelte';
 
@@ -18,7 +19,13 @@
           <figure>
             <figcaption class="p-4 card-body flex flex-col">
               <div class="flex items-center mb-2">
-                <a href="/edit-goal/{goal.id}" aria-label="edit-goal" title="Edit Goal"> Goal </a>
+                <a
+                  href={resolve('/edit-goal/[id]', { id: String(goal.id) })}
+                  aria-label="edit-goal"
+                  title="Edit Goal"
+                >
+                  Goal
+                </a>
                 <div class="dropdown dropdown-right">
                   <button aria-label="Goal help" class="btn btn-circle btn-ghost btn-xs text-info">
                     <svg
